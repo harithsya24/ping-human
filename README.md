@@ -57,15 +57,15 @@ PingHumans is an intelligent messaging bot that leverages the **Series iMessage 
 - **Language Detection** - Automatically detects 20+ languages including:
   - English, Kannada, Tamil, Telugu, Hindi, Malayalam, and more
 - **Language-Aware Responses** - Responds in the user's detected language
-- **Translation Verification** - Ensures accurate translations for non-English languages
 - **Language Statistics** - Tracks language usage across conversations
 
 ### 📱 Contact Management & Multi-Agent System
 
+- **Relationship Graph (experimental)** - Includes a graph neural network that has not been trained
 - **Smart Contact Matching** - AI-powered contact search and matching
 - **Contact-Based Actions**:
   - **Order** - "Order pizza" → finds "Pizza Guy" → asks for confirmation → collects details (flavor, size, address) → sends order message
-  - **Call** - "Call doctor" → finds contact → initiates call
+  - **Call** - "Call doctor" → finds contact → gives you the name and number to call
   - **Send/Message** - "Send message to mom" → finds contact → sends message
 - **macOS Contacts Integration** - Syncs contacts from macOS Contacts app
 - **Contact Extraction** - Automatically extracts contacts from iMessage `chat_handles`
@@ -73,7 +73,7 @@ PingHumans is an intelligent messaging bot that leverages the **Series iMessage 
 - **Contact Persistence** - Contacts saved to JSON for fast loading and caching (prevents data loss on restart)
 - **Contact Merging** - Safely merges new contacts with existing cache without overwriting
 - **Contact Suggestions** - Provides suggestions when exact match not found
-- **Permission Management** - Secure permission system for contact access
+- **Permission Management** - Records permission choices, but the API does not enforce them yet
 - **User Contact Info** - Stores and retrieves user's own contact information
 - **Order History** - Tracks recent orders per contact in contact metadata
 
@@ -99,9 +99,9 @@ PingHumans is an intelligent messaging bot that leverages the **Series iMessage 
 - **AI Moderation** - AI-powered content moderation
 - **Rate Limiting** - Tracks and enforces message limits per hour/day
 - **User Management** - User blocking, flagging, and violation tracking
-- **Input Sanitization** - Prevents injection attacks
+- **Input Sanitization** - Cleans user input before processing
 - **Response Validation** - Validates AI responses before sending
-- **Permission Checks** - All contact access requires explicit permission
+- **Permission Checks (disabled)** - A permission module exists, but the contact endpoints do not currently enforce it
 
 ### 📊 Analytics & Dashboard
 
@@ -161,7 +161,7 @@ PingHumans is an intelligent messaging bot that leverages the **Series iMessage 
 
 ```
 ping-human/
-├── backend/                    # All Python modules (29 files)
+├── backend/                    # All Python modules (46 files)
 │   ├── app.py                 # Flask REST API server
 │   ├── bot_service.py         # Kafka consumer & message processing
 │   ├── series_api.py          # Series API client
@@ -290,11 +290,11 @@ python3 backend/app.py
 - `GET /api/users/<user_id>/connections` - Get user connections from Series API
 
 ### Contacts
-- `GET /api/contacts` - Get all contacts (requires permission)
-- `GET /api/contacts/<phone>` - Get contact by phone (requires permission)
-- `GET /api/contacts/search?q=<query>` - Search contacts (requires permission)
-- `GET /api/contacts/category/<category>` - Get contacts by category (requires permission)
-- `POST /api/contacts/sync` - Sync contacts from macOS (requires permission)
+- `GET /api/contacts` - Get all contacts
+- `GET /api/contacts/<phone>` - Get contact by phone
+- `GET /api/contacts/search?q=<query>` - Search contacts
+- `GET /api/contacts/category/<category>` - Get contacts by category
+- `POST /api/contacts/sync` - Sync contacts from macOS
 
 ### Conversations
 - `GET /api/conversations/<chat_id>/thread` - Get conversation thread
@@ -388,7 +388,7 @@ The web dashboard (`http://localhost:5001`) displays:
 
 ## 🔒 Security & Privacy
 
-- **Permission System** - All contact access requires explicit user permission
+- **No access control yet** - The API has no login, and its contact permission checks are switched off. It listens on all network interfaces, so anyone on the same network could read your contacts and conversations. Run it only on a trusted network.
 - **Input Sanitization** - All user inputs are sanitized
 - **Content Moderation** - AI-powered content filtering
 - **Rate Limiting** - Prevents API abuse
